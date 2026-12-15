@@ -54,12 +54,12 @@ export default function LandingPage() {
         <header className="landing__header">
           <img className="landing__logo" src={bisaLogo} alt="BISA" />
           <h1 className="landing__title">Evaluación de Estándares de Gestión</h1>
-          <p className="landing__subtitle">Selecciona tu perfil para continuar</p>
+          <p className="landing__subtitle">Selecciona el módulo correspondiente para continuar</p>
         </header>
 
         <nav className="landing__grid" aria-label="Perfiles de acceso">
-          <ProfileCard icon={<UserPlusIcon />} title="Nuevo Ingreso" description="Nuevos colaboradores." onSelect={() => navigate('/nuevo-ingreso')} />
-          <ProfileCard icon={<UserCheckIcon />} title="Usuario Antiguo" description="Colaboradores vigentes." onSelect={() => navigate('/register')} />
+          <ProfileCard icon={<UserPlusIcon />} title="Evaluación para Nuevos Ingresos" description="Evaluación de conocimientos previos del personal que se incorpora a BISA." onSelect={() => navigate('/nuevo-ingreso')} />
+          <ProfileCard icon={<UserCheckIcon />} title="Capacitación en Estándares de Gestión" description="Capacitación y evaluación de los estándares asignados según el perfil profesional." onSelect={() => navigate('/register')} />
           <ProfileCard icon={<ReportsIcon />} title="Administrador" description="Resultados, reportes y gestión de datos." onSelect={() => setShowAdminModal(true)} wide />
         </nav>
       </main>
