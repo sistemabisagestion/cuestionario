@@ -40,7 +40,10 @@ after(async () => {
   assert.equal(dirname(directory), resolve(tmpdir())); assert.match(basename(directory), /^bisa-downloads-/);
   await rm(directory, { recursive: true, force: true });
 });
-function expectedRows(mapping) { return [['Cargo', 'Estándar'], ...mapping.flatMap(row => row.estandares.map(code => [row.cargo, code]))]; }
+function expectedRows(type, mapping) {
+  const staff = type === 'personal-antiguo';
+  return [[...(staff ? ['Unidad de Negocio'] : []), 'Cargo', 'Estándar'], ...mapping.flatMap(row => row.estandares.map(code => [...(staff ? [row.unidadNegocio ?? 'EPCM'] : []), row.cargo, code]))];
+}
 async function verifyDownload(type, mapping) {
   let saved;
   const current = await tables.downloadDatasetExcel(type, async file => {
@@ -53,7 +56,7 @@ async function verifyDownload(type, mapping) {
   const actual = XLSX.read(await readFile(join(directory, saved.filename)), { type: 'buffer' });
   assert.deepEqual(actual.SheetNames, ['Matriz']);
   // Native tables always keep one (blank) data row; it carries no assignment.
-  assert.deepEqual(XLSX.utils.sheet_to_json(actual.Sheets.Matriz, { header: 1, blankrows: false }), expectedRows(mapping));
+  assert.deepEqual(XLSX.utils.sheet_to_json(actual.Sheets.Matriz, { header: 1, blankrows: false }), expectedRows(type, mapping));
   return saved;
 }
 test('the admin panel download path produces real XLSX files from original assignments through actual Vite proxy and API', async () => {

@@ -1,4 +1,4 @@
-import { MAX_ASSIGNMENTS, normalizeCargo } from './matrices.mjs';
+import { MAX_ASSIGNMENTS, normalizeCargo, normalizeUnidad, staffUnit } from './matrices.mjs';
 
 // Editable configuration modules. Excel is only the import/export format; the
 // published source of truth is the validated JSON version of each module.
@@ -23,7 +23,7 @@ export const DATASETS = {
   },
   'personal-antiguo': {
     title: 'Matriz de Personal Antiguo', sheet: 'Matriz', table: 'TablaMatrizPersonalAntiguo', filename: 'bisa-matriz-personal-antiguo', maxRows: MAX_ASSIGNMENTS, maxFileBytes: 1048576,
-    columns: [{ header: 'Cargo', key: 'cargo', width: 35 }, { header: 'Estándar', key: 'estandar', width: 28 }],
+    columns: [{ header: 'Unidad de Negocio', key: 'unidadNegocio', width: 24 }, { header: 'Cargo', key: 'cargo', width: 45 }, { header: 'Estándar', key: 'estandar', width: 28 }],
   },
 };
 export const DATASET_MODULES = Object.keys(DATASETS);
@@ -53,7 +53,9 @@ export function toRows(module, data) {
     a: p.opcion_a, b: p.opcion_b, c: p.opcion_c, d: p.opcion_d, e: p.opcion_e, respuesta: p.respuesta_correcta,
   })));
   if (module === 'links') return Object.entries(data).map(([codigo, link]) => ({ codigo, documento: link.documento, video: link.video }));
-  return data.flatMap(item => item.estandares.map(estandar => ({ cargo: item.cargo, estandar })));
+  return data.flatMap(item => item.estandares.map(estandar => ({
+    ...(module === 'personal-antiguo' ? { unidadNegocio: staffUnit(item) } : {}), cargo: item.cargo, estandar,
+  })));
 }
 export function fromRows(module, rows) {
   if (module === 'preguntas') {
@@ -70,8 +72,8 @@ export function fromRows(module, rows) {
   if (module === 'links') return Object.fromEntries(rows.map(row => [row.codigo, { documento: row.documento, video: row.video }]));
   const grouped = new Map();
   for (const row of rows) {
-    const key = normalizeCargo(row.cargo);
-    if (!grouped.has(key)) grouped.set(key, { cargo: row.cargo, estandares: [] });
+    const key = module === 'personal-antiguo' ? `${row.unidadNegocio}\u0000${normalizeCargo(row.cargo)}` : normalizeCargo(row.cargo);
+    if (!grouped.has(key)) grouped.set(key, { ...(module === 'personal-antiguo' ? { unidadNegocio: row.unidadNegocio } : {}), cargo: row.cargo, estandares: [] });
     grouped.get(key).estandares.push(row.estandar);
   }
   return [...grouped.values()];
@@ -79,12 +81,12 @@ export function fromRows(module, rows) {
 export function rowKey(module, row) {
   if (module === 'preguntas') return `${row.codigo}#${row.id}`;
   if (module === 'links') return row.codigo;
-  return `${normalizeCargo(row.cargo)}\u0000${row.estandar}`;
+  return `${module === 'personal-antiguo' ? row.unidadNegocio + "\u0000" : ""}${normalizeCargo(row.cargo)}\u0000${row.estandar}`;
 }
 export function rowLabel(module, row) {
   if (module === 'preguntas') return `${row.codigo} · pregunta ${row.id}`;
   if (module === 'links') return row.codigo;
-  return `${row.cargo} → ${row.estandar}`;
+  return `${module === 'personal-antiguo' ? row.unidadNegocio + " · " : ""}${row.cargo} → ${row.estandar}`;
 }
 export const countOf = (module, data) => toRows(module, data).length;
 
@@ -129,7 +131,8 @@ export function normalizeRows(module, input, context = {}, line = i => `Fila ${i
       url(row.video, 'Link del video', at, errors, warnings);
       if (!row.documento && !row.video) warnings.push(`${at}: ${row.codigo} no tiene ningún link.`);
     } else {
-      row = { cargo: clean(raw.cargo).replace(/\s+/g, ' '), estandar: clean(raw.estandar).toUpperCase() };
+      row = { ...(module === 'personal-antiguo' ? { unidadNegocio: normalizeUnidad(raw.unidadNegocio) } : {}), cargo: clean(raw.cargo).replace(/\s+/g, ' '), estandar: clean(raw.estandar).toUpperCase() };
+      if (module === 'personal-antiguo' && !row.unidadNegocio) errors.push(`${at}: Unidad de Negocio inválida; usa EPCM, INGENIERÍA, ESTUDIOS MINEROS o PCO.`);
       if (!row.cargo || row.cargo.length > 120 || /[=<>@]/.test(row.cargo) || /^[+-]/.test(row.cargo)) errors.push(`${at}: cargo vacío o inválido (máximo 120 caracteres).`);
       if (!row.estandar) errors.push(`${at}: código de estándar vacío.`);
       else if (codes && !codes.has(row.estandar)) errors.push(`${at}: código inexistente en el Banco de Preguntas: ${row.estandar.slice(0, 60)}.`);

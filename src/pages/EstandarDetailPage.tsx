@@ -1,5 +1,5 @@
 import { useMatrix } from '../utils/useMatrix';
-import { codesForCargo } from '../../shared/matrices.mjs';
+import { codesForUnitCargo } from '../../shared/matrices.mjs';
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useUser } from '../context/useUser';
@@ -28,7 +28,7 @@ export default function EstandarDetailPage() {
 
   if (matrixLoading || matrixError) return <p role="status">{matrixError || 'Consultando matriz vigente…'}</p>;
   if (bank.loading || linkData.loading || bank.error || linkData.error) return <p role="status">{bank.error || linkData.error || 'Consultando información publicada…'}</p>;
-  if (!snapshot || !codesForCargo(snapshot.mapping, user?.cargo || '').includes(decodeURIComponent(codigo || ''))) return <p role="alert">Este estándar no está asignado a tu cargo en la matriz correspondiente. Contacta al administrador.</p>;
+  if (!snapshot || !codesForUnitCargo(snapshot.mapping, user?.unidadNegocio || '', user?.cargo || '').includes(decodeURIComponent(codigo || ''))) return <p role="alert">Este estándar no está asignado a tu cargo en la matriz correspondiente. Contacta al administrador.</p>;
   if (!estandar) {
     navigate('/standards');
     return null;

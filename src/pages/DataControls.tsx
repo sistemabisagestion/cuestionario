@@ -3,6 +3,7 @@ import { loadDataset, previewDataset, publishDataset, restoreDataset, clearMatri
 import type { DatasetModule, DatasetPreview, DatasetSnapshot, DatasetVersion, UpdateMode } from '../utils/datasets';
 import { downloadDatasetExcel, saveInBrowser, tableExcel } from '../utils/excelTables';
 import { DATASETS, isMatrixModule } from '../../shared/datasets.mjs';
+import { staffUnit, UNIDADES_NEGOCIO } from '../../shared/matrices.mjs';
 
 const ACTIONS: Record<string, string> = {
   'version-incluida': 'Versión original incluida', 'version-existente': 'Versión existente al centralizar', 'matriz-vacia': 'Matriz vacía',
@@ -17,6 +18,11 @@ const date = (value: string | null) => value ? new Date(value).toLocaleString('e
 function describe(snapshot: DatasetSnapshot) {
   if (snapshot.module === 'preguntas') return `${(snapshot as DatasetSnapshot<'preguntas'>).data.length} estándares — ${snapshot.count} preguntas`;
   if (snapshot.module === 'links') return `${snapshot.count} estándares con video y documento en SharePoint`;
+  if (snapshot.module === 'personal-antiguo') {
+    const mapping = (snapshot as DatasetSnapshot<'personal-antiguo'>).data;
+    const counts = UNIDADES_NEGOCIO.map(unit => `${unit}: ${mapping.filter(row => staffUnit(row) === unit).reduce((n, row) => n + row.estandares.length, 0)}`);
+    return `${mapping.length} combinaciones unidad/cargo · ${snapshot.count} asignaciones · ${counts.join(' | ')}`;
+  }
   return `${(snapshot as DatasetSnapshot<'nuevo-ingreso'>).data.length} cargos · ${snapshot.count} asignaciones`;
 }
 const box = { width: '100%', padding: 12, background: '#f7fafc', borderRadius: 6, fontSize: 13 } as const;

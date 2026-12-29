@@ -158,7 +158,7 @@ export default function QuizPage() {
         return { kind: 'ok', state: saved, nombre: est.estandar_nombre, questions: entries.map(entry => entry.pregunta) };
       }
       const [bank, codes, intentos] = await Promise.all([
-        loadDataset('preguntas'), assignedCodes('personal-antiguo', user.cargo), getIntentosByDniAsync(user.dni),
+        loadDataset('preguntas'), assignedCodes('personal-antiguo', user.cargo, user.unidadNegocio), getIntentosByDniAsync(user.dni),
       ]);
       const est = bank.data.find(e => e.estandar_codigo === codigoDecoded);
       if (!est) return { kind: 'redirect' };
