@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useUser } from '../context/useUser';
 import { useDataset } from '../utils/useDataset';
 import { useMatrix } from '../utils/useMatrix';
-import { codesForCargo } from '../../shared/matrices.mjs';
+import { codesForUnitCargo } from '../../shared/matrices.mjs';
 import { getIntentosByDniAsync } from '../utils/storage';
 import type { Intento } from '../types';
 
@@ -32,14 +32,14 @@ export default function SelectStandardPage() {
     return { bloqueado, numIntentos, mejor, aprobado };
   }
 
-  const codes = user && snapshot ? codesForCargo(snapshot.mapping, user.cargo) : [];
+  const codes = user && snapshot ? codesForUnitCargo(snapshot.mapping, user.unidadNegocio ?? '', user.cargo) : [];
   const estandaresFiltrados = (bank.snapshot?.data ?? []).filter(est => codes.includes(est.estandar_codigo));
 
   return (
     <>
       <h1 className="page-title">Selecciona un Estándar</h1>
       <p className="page-subtitle">
-        {user ? `${estandaresFiltrados.length} estándares asignados a: ${user.cargo}` : 'Cargando...'}
+        {user ? `${estandaresFiltrados.length} estándares asignados a: ${user.unidadNegocio} · ${user.cargo}` : 'Cargando...'}
       </p>
 
       {(error || loading || estandaresFiltrados.length === 0) && <p role="status">{error || (loading ? 'Consultando matriz vigente…' : 'No hay estándares asignados a tu cargo en la Matriz de Personal Antiguo. Contacta al administrador.')}</p>}

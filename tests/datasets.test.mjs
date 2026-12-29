@@ -242,7 +242,7 @@ test('links: SharePoint links can be changed, added and validated; typed hyperli
 
 test('matrices: add, modify via full sync, relations to the question bank and controlled clear', async () => {
   const staff = toRows('personal-antiguo', (await current('personal-antiguo')).data);
-  const added = { cargo: 'Cargo de prueba', estandar: 'CL-ES-GOP-SGI-03' };
+  const added = { unidadNegocio: 'PCO', cargo: 'Cargo de prueba', estandar: 'CL-ES-GOP-SGI-03' };
   const partial = await publish('personal-antiguo', [added]);
   assert.equal(partial.status, 200); assert.equal((await current('personal-antiguo')).count, 671);
   // A standard used by a matrix cannot disappear from the question bank.
@@ -260,7 +260,7 @@ test('matrices: add, modify via full sync, relations to the question bank and co
   const sync = await preview('personal-antiguo', staff, 'completa');
   assert.equal(sync.body.counts.removed, 1);
   assert.equal((await publish('personal-antiguo', staff, 'completa', { confirmDeletions: 1 })).status, 200);
-  assert.deepEqual((await current('personal-antiguo')).data, defaults['personal-antiguo']);
+  assert.deepEqual(toRows('personal-antiguo', (await current('personal-antiguo')).data), staff);
   // Clear requires confirmation and stays restorable.
   const intake = await current('nuevo-ingreso');
   assert.equal((await post({ module: 'nuevo-ingreso', action: 'clear', base: intake.version })).status, 400);

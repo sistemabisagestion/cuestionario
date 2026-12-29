@@ -75,3 +75,21 @@ Solo del servidor (nunca con prefijo `VITE_`):
 | `BLOB_READ_WRITE_TOKEN` | Token del Blob Store privado (o `BLOB_STORE_ID` con OIDC de Vercel). |
 
 Sin almacenamiento configurado, las matrices responden 503 y no es posible registrarse ni evaluar.
+
+### Matriz de personal antiguo por unidad de negocio
+
+La matriz de personal antiguo acepta las columnas `Unidad de Negocio`, `Cargo` y
+`Estándar`. Las unidades válidas son EPCM, INGENIERÍA, ESTUDIOS MINEROS y PCO.
+El registro, listado, detalle e inicio de una nueva evaluación de personal antiguo
+usan la combinación unidad/cargo; Nuevo Ingreso conserva su matriz por cargo.
+
+Los registros históricos de la matriz de personal antiguo sin unidad se interpretan
+como EPCM al leerlos, sin reescribir el documento ni el historial de versiones.
+Para incorporar otras unidades, descargar primero la matriz vigente y guardar una
+copia de seguridad. Subir el archivo de las nuevas asignaciones en modo
+**Actualización parcial**, verificar que se agregan las filas esperadas y que no
+hay eliminaciones, y confirmar solo después de revisar la vista previa.
+La publicación debe hacerse exclusivamente en el ambiente autorizado.
+No usar Sincronización completa ni Limpiar matriz para agregar nuevas unidades.
+
+Pruebas de la regla por unidad: `node --test tests/staff-units.test.mjs`.

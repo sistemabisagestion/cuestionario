@@ -20,11 +20,11 @@ test('matrix client deduplicates in-flight page reads, refreshes subsequent visi
     requests++; return { ...response, type: path.includes('personal-antiguo') ? 'personal-antiguo' : 'nuevo-ingreso', revision: '2', mapping: [{ cargo: 'Supervisor', estandares: [path.includes('personal-antiguo') ? 'B' : 'C'] }] };
   };
   assert.deepEqual(await client.assignedCodes('nuevo-ingreso', 'Supervisor'), ['C']);
-  assert.deepEqual(await client.assignedCodes('personal-antiguo', 'Supervisor'), ['B']);
-  assert.deepEqual(await client.assignedCodes('personal-antiguo', 'Desconocido'), []);
+  assert.deepEqual(await client.assignedCodes('personal-antiguo', 'Supervisor', 'EPCM'), ['B']);
+  assert.deepEqual(await client.assignedCodes('personal-antiguo', 'Desconocido', 'EPCM'), []);
   globalThis.matrixMockApi = async () => { throw new Error('offline'); };
   await assert.rejects(client.assignedCodes('nuevo-ingreso', 'Supervisor'), /offline/);
-  await assert.rejects(client.assignedCodes('personal-antiguo', 'Supervisor'), /offline/);
+  await assert.rejects(client.assignedCodes('personal-antiguo', 'Supervisor', 'EPCM'), /offline/);
   globalThis.matrixMockApi = async () => response;
   assert.deepEqual(await client.assignedCodes('nuevo-ingreso', 'Supervisor'), ['A']);
   await assert.rejects(client.loadMatrix('personal-antiguo'), /otro tipo/);

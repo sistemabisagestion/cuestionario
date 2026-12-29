@@ -436,7 +436,7 @@ export default function AdminPage() {
             </GestionSeccion>
             <GestionSeccion
               title="Matriz de Personal Antiguo"
-              subtitle="Define qué estándares corresponden a cada cargo para los trabajadores antiguos."
+              subtitle="Define los estándares por unidad de negocio y cargo. El Excel debe incluir Unidad de Negocio, Cargo y Estándar."
             >
               <DataControls module="personal-antiguo" />
             </GestionSeccion>

@@ -1,5 +1,5 @@
 import { apiRequest } from './api';
-import { codesForCargo } from '../../shared/matrices.mjs';
+import { codesForCargo, codesForUnitCargo } from '../../shared/matrices.mjs';
 import type { MatrixLink } from '../../shared/matrices.mjs';
 export type { MatrixLink };
 export type MatrixType = 'nuevo-ingreso' | 'personal-antiguo';
@@ -24,6 +24,7 @@ export function loadMatrix(type: MatrixType): Promise<MatrixSnapshot> {
   pending.set(type, request);
   return request;
 }
-export async function assignedCodes(type: MatrixType, cargo: string): Promise<string[]> {
-  return codesForCargo((await loadMatrix(type)).mapping, cargo);
+export async function assignedCodes(type: MatrixType, cargo: string, unidadNegocio?: string): Promise<string[]> {
+  const { mapping } = await loadMatrix(type);
+  return type === 'personal-antiguo' ? codesForUnitCargo(mapping, unidadNegocio ?? '', cargo) : codesForCargo(mapping, cargo);
 }
