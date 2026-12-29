@@ -1,5 +1,22 @@
 export const MATRIX_TYPES = ['nuevo-ingreso', 'personal-antiguo'];
 export const MAX_ASSIGNMENTS = 4000;
+export const UNIDADES_NEGOCIO = ['EPCM', 'INGENIERÍA', 'ESTUDIOS MINEROS', 'PCO'];
+export const normalizeUnidad = value => typeof value === 'string'
+  ? UNIDADES_NEGOCIO.find(unit => unit.normalize('NFD').replace(/\p{M}/gu, '') === value.trim().toUpperCase().replace(/\s+/g, ' ').normalize('NFD').replace(/\p{M}/gu, '')) ?? ''
+  : '';
+
+// The historical, unscoped staff matrix belongs exclusively to EPCM.
+// Do not use this fallback for incoming uploads: those must specify a unit.
+export const staffUnit = row => row.unidadNegocio === undefined ? 'EPCM' : normalizeUnidad(row.unidadNegocio);
+export function cargosForUnit(mapping, unidadNegocio) {
+  const unit = normalizeUnidad(unidadNegocio);
+  return unit ? mapping.filter(row => staffUnit(row) === unit).map(row => row.cargo) : [];
+}
+export function codesForUnitCargo(mapping, unidadNegocio, cargo) {
+  const unit = normalizeUnidad(unidadNegocio);
+  if (!unit) return [];
+  return mapping.find(row => staffUnit(row) === unit && normalizeCargo(row.cargo) === normalizeCargo(cargo))?.estandares ?? [];
+}
 export const normalizeCargo = value => value.trim().toLocaleLowerCase('es').replace(/\s+/g, ' ');
 
 export function codesForCargo(mapping, cargo) {

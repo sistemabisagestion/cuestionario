@@ -7,12 +7,11 @@ import { getIntentosByDni } from '../utils/storage';
 import bisaLogo from '../assets/bisa_fondo_blanco.png';
 
 
-const UNIDADES_NEGOCIO = ['EPCM', 'INGENIERÍA', 'ESTUDIOS MINEROS'];
+import { UNIDADES_NEGOCIO, cargosForUnit } from '../../shared/matrices.mjs';
 const DISCIPLINAS = ['Supervisión CM', 'Gestión de proyecto CM'];
 
 export default function RegistrationPage() {
   const { snapshot, error: matrixError, loading: matrixLoading } = useMatrix('personal-antiguo');
-  const CARGOS = snapshot?.mapping.map(row => row.cargo) ?? [];
   const navigate = useNavigate();
   const { login } = useUser();
   const [form, setForm] = useState({
@@ -23,6 +22,7 @@ export default function RegistrationPage() {
     correo: '',
     dni: '',
   });
+  const CARGOS = cargosForUnit(snapshot?.mapping ?? [], form.unidadNegocio);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [returning, setReturning] = useState(false);
 
@@ -111,7 +111,7 @@ export default function RegistrationPage() {
         )}
 
         <form onSubmit={handleSubmit}>
-          {(matrixError || matrixLoading || CARGOS.length === 0) && <p role="status">{matrixError || (matrixLoading ? 'Cargando cargos…' : 'La matriz no tiene cargos asignados. Contacta al administrador.')}</p>}
+          {(matrixError || matrixLoading || (form.unidadNegocio && CARGOS.length === 0)) && <p role="status">{matrixError || (matrixLoading ? 'Cargando cargos…' : 'No hay cargos asignados para esta unidad de negocio. Contacta al administrador.')}</p>}
           {/* Nombre */}
           <div className="form-group">
             <label>Nombre completo</label>
@@ -129,7 +129,7 @@ export default function RegistrationPage() {
             <label>Unidad de negocio</label>
             <select
               value={form.unidadNegocio}
-              onChange={e => setForm({ ...form, unidadNegocio: e.target.value })}
+              onChange={e => { setForm({ ...form, unidadNegocio: e.target.value, cargo: '' }); setCargoSearch(''); setShowCargoList(false); }}
             >
               <option value="">Seleccionar unidad de negocio...</option>
               {UNIDADES_NEGOCIO.map(u => <option key={u} value={u}>{u}</option>)}
@@ -156,7 +156,8 @@ export default function RegistrationPage() {
             <div style={{ position: 'relative' }}>
               <input
                 type="text"
-                placeholder="Buscar o seleccionar cargo..."
+                placeholder={form.unidadNegocio ? "Buscar o seleccionar cargo..." : "Selecciona primero la unidad de negocio"}
+                disabled={!form.unidadNegocio || matrixLoading || !!matrixError || !CARGOS.length}
                 value={showCargoList ? cargoSearch : form.cargo}
                 onFocus={() => {
                   setShowCargoList(true);

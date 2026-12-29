@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import bisaLogo from '../assets/bisa_fondo_blanco.png';
 
 
-const UNIDADES_NEGOCIO = ['EPCM', 'INGENIERÍA', 'ESTUDIOS MINEROS'];
+import { UNIDADES_NEGOCIO } from '../../shared/matrices.mjs';
 const DISCIPLINAS = ['Supervisión CM', 'Gestión de proyecto CM'];
 
 export default function NuevoIngresoPage() {
