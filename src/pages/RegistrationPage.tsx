@@ -8,7 +8,6 @@ import bisaLogo from '../assets/bisa_fondo_blanco.png';
 
 
 import { UNIDADES_NEGOCIO, cargosForUnit } from '../../shared/matrices.mjs';
-const DISCIPLINAS = ['Supervisión CM', 'Gestión de proyecto CM'];
 
 export default function RegistrationPage() {
   const { snapshot, error: matrixError, loading: matrixLoading } = useMatrix('personal-antiguo');
@@ -139,14 +138,15 @@ export default function RegistrationPage() {
 
           {/* Disciplina */}
           <div className="form-group">
-            <label>Disciplina</label>
-            <select
+            <label htmlFor="disciplina">Disciplina</label>
+            <input
+              id="disciplina"
+              type="text"
+              placeholder="Ingrese su disciplina"
               value={form.disciplina}
               onChange={e => setForm({ ...form, disciplina: e.target.value })}
-            >
-              <option value="">Seleccionar disciplina...</option>
-              {DISCIPLINAS.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
+              maxLength={2000}
+            />
             {errors.disciplina && <div className="error">{errors.disciplina}</div>}
           </div>
 

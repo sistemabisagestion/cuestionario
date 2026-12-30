@@ -8,7 +8,7 @@ import { legacyCustomPreguntas } from '../data';
 import { legacyCustomLinks } from '../data/estandarLinks';
 import { loadDataset, publishDataset } from '../utils/datasets';
 import { downloadResultsExcel } from '../utils/excelTables';
-import { toRows } from '../../shared/datasets.mjs';
+import { DATASETS, toRows } from '../../shared/datasets.mjs';
 import DataControls from './DataControls';
 import type { Intento } from '../types';
 
@@ -399,8 +399,8 @@ export default function AdminPage() {
               <DataControls module="preguntas" legacy={legacyPreguntas} />
             </GestionSeccion>
 
-            {/* Links de Estándares */}
-            <GestionSeccion title="Links de Estándares" subtitle="Videos y documentos de cada estándar.">
+            {/* Links de estándares y videos */}
+            <GestionSeccion title={DATASETS.links.title} subtitle="Videos y documentos de cada estándar.">
               <DataControls module="links" refreshKey={linksRefresh} legacy={legacyLinks}>
                 <button className="btn btn--secondary" onClick={() => void abrirEditorLinks()}>
                   {editandoLinks ? '✕ Cerrar editor' : '✏ Editar links'}
@@ -429,13 +429,13 @@ export default function AdminPage() {
             </GestionSeccion>
 
             <GestionSeccion
-              title="Matriz de Nuevo Ingreso"
+              title={DATASETS['nuevo-ingreso'].title}
               subtitle="Define qué estándares se asignan a cada cargo para el flujo de onboarding."
             >
               <DataControls module="nuevo-ingreso" />
             </GestionSeccion>
             <GestionSeccion
-              title="Matriz de Personal Antiguo"
+              title={DATASETS['personal-antiguo'].title}
               subtitle="Define los estándares por unidad de negocio y cargo. El Excel debe incluir Unidad de Negocio, Cargo y Estándar."
             >
               <DataControls module="personal-antiguo" />
