@@ -14,21 +14,21 @@ export const DATASETS = {
     ],
   },
   links: {
-    title: 'Links de Estándares', sheet: 'Links', table: 'TablaLinks', filename: 'bisa-links', maxRows: 500, maxFileBytes: 1048576,
+    title: 'Links de Estándares y videos', sheet: 'Links', table: 'TablaLinks', filename: 'bisa-links', maxRows: 500, maxFileBytes: 1048576,
     columns: [{ header: 'Estandar', key: 'codigo', width: 20 }, { header: 'Link del documento', key: 'documento', width: 80 }, { header: 'Link del video', key: 'video', width: 80 }],
   },
   'nuevo-ingreso': {
-    title: 'Matriz de Nuevo Ingreso', sheet: 'Matriz', table: 'TablaMatrizNuevoIngreso', filename: 'bisa-matriz-nuevo-ingreso', maxRows: MAX_ASSIGNMENTS, maxFileBytes: 1048576,
+    title: 'Matriz de Evaluación Para Nuevos Ingresos', sheet: 'Matriz', table: 'TablaMatrizNuevoIngreso', filename: 'bisa-matriz-nuevo-ingreso', maxRows: MAX_ASSIGNMENTS, maxFileBytes: 1048576,
     columns: [{ header: 'Cargo', key: 'cargo', width: 35 }, { header: 'Estándar', key: 'estandar', width: 28 }],
   },
   'personal-antiguo': {
-    title: 'Matriz de Personal Antiguo', sheet: 'Matriz', table: 'TablaMatrizPersonalAntiguo', filename: 'bisa-matriz-personal-antiguo', maxRows: MAX_ASSIGNMENTS, maxFileBytes: 1048576,
+    title: 'Matriz de Capacitación Según Cargo', sheet: 'Matriz', table: 'TablaMatrizPersonalAntiguo', filename: 'bisa-matriz-personal-antiguo', maxRows: MAX_ASSIGNMENTS, maxFileBytes: 1048576,
     columns: [{ header: 'Unidad de Negocio', key: 'unidadNegocio', width: 24 }, { header: 'Cargo', key: 'cargo', width: 45 }, { header: 'Estándar', key: 'estandar', width: 28 }],
   },
 };
 export const DATASET_MODULES = Object.keys(DATASETS);
 export const isMatrixModule = module => module === 'nuevo-ingreso' || module === 'personal-antiguo';
-export const MATRIX_LABELS = { 'nuevo-ingreso': 'Matriz de Nuevo Ingreso', 'personal-antiguo': 'Matriz de Personal Antiguo' };
+export const MATRIX_LABELS = { 'nuevo-ingreso': 'Matriz de Evaluación Para Nuevos Ingresos', 'personal-antiguo': 'Matriz de Capacitación Según Cargo' };
 
 // Results are read-only here (Neon); only their export shares the table format.
 export const RESULTS_EXPORT = {

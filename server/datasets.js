@@ -70,7 +70,7 @@ async function validationContext(module, store) {
     const matrix = await activeDataset(type, store).catch(error => { if (error.status === 503) return { data: [] }; throw error; });
     for (const row of matrix.data) for (const code of row.estandares) add(code, MATRIX_LABELS[type]);
   }
-  for (const code of Object.keys((await activeDataset('links', store)).data)) add(code, 'Links de Estándares');
+  for (const code of Object.keys((await activeDataset('links', store)).data)) add(code, DATASETS.links.title);
   return { references };
 }
 

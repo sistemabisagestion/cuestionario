@@ -6,7 +6,6 @@ import bisaLogo from '../assets/bisa_fondo_blanco.png';
 
 
 import { UNIDADES_NEGOCIO } from '../../shared/matrices.mjs';
-const DISCIPLINAS = ['Supervisión CM', 'Gestión de proyecto CM'];
 
 export default function NuevoIngresoPage() {
   const { snapshot, error: matrixError, loading: matrixLoading } = useMatrix('nuevo-ingreso');
@@ -36,7 +35,7 @@ export default function NuevoIngresoPage() {
     if (matrixLoading || matrixError) errs.cargo = matrixError || 'Espera a que se cargue la matriz.';
     if (!form.nombre.trim()) errs.nombre = 'Nombre es requerido';
     if (!form.unidadNegocio) errs.unidadNegocio = 'Unidad de negocio es requerida';
-    if (!form.disciplina) errs.disciplina = 'Disciplina es requerida';
+    if (!form.disciplina.trim()) errs.disciplina = 'Disciplina es requerida';
     if (!form.cargo) errs.cargo = 'Cargo es requerido';
     if (form.cargo && !CARGOS.includes(form.cargo)) errs.cargo = 'Seleccione un cargo válido de la lista';
     if (!form.correo.includes('@')) errs.correo = 'Correo inválido';
@@ -52,7 +51,7 @@ export default function NuevoIngresoPage() {
     sessionStorage.setItem('bisa-nuevo-ingreso', JSON.stringify({
       nombre: form.nombre.trim(),
       unidadNegocio: form.unidadNegocio,
-      disciplina: form.disciplina,
+      disciplina: form.disciplina.trim(),
       cargo: form.cargo,
       correo: form.correo.trim(),
       dni: form.dni.trim(),
@@ -88,11 +87,15 @@ export default function NuevoIngresoPage() {
           </div>
 
           <div className="form-group">
-            <label>Disciplina</label>
-            <select value={form.disciplina} onChange={e => setForm({ ...form, disciplina: e.target.value })}>
-              <option value="">Seleccionar...</option>
-              {DISCIPLINAS.map(d => <option key={d} value={d}>{d}</option>)}
-            </select>
+            <label htmlFor="disciplina">Disciplina</label>
+            <input
+              id="disciplina"
+              type="text"
+              placeholder="Ingrese su disciplina"
+              value={form.disciplina}
+              onChange={e => setForm({ ...form, disciplina: e.target.value })}
+              maxLength={2000}
+            />
             {errors.disciplina && <div className="error">{errors.disciplina}</div>}
           </div>
 

@@ -140,7 +140,7 @@ const shownSeconds = () => js(`return Number(document.body.innerText.match(/⏱ 
 const pick = letter => js(`${helpers} [...document.querySelectorAll('.option-btn')].find(b => b.querySelector('.option-btn__letter')?.textContent === '${letter}').click();`);
 const selectedLetter = () => js(`return document.querySelector('.option-btn--selected .option-btn__letter')?.textContent ?? null;`);
 
-const TITLES = ['Resultados de Evaluaciones', 'Banco de Preguntas', 'Links de Estándares', 'Matriz de Nuevo Ingreso', 'Matriz de Personal Antiguo'];
+const TITLES = ['Resultados de Evaluaciones', 'Banco de Preguntas', 'Links de Estándares y videos', 'Matriz de Evaluación Para Nuevos Ingresos', 'Matriz de Capacitación Según Cargo'];
 try {
   // ── 1. Inicio ──
   await go('/');
@@ -154,7 +154,7 @@ try {
   await js(`${helpers}
     setValue(byPlaceholder('Juan Pérez García'), 'Participante de prueba');
     const selects = document.querySelectorAll('select');
-    setValue(selects[0], selects[0].options[1].value); setValue(selects[1], selects[1].options[1].value);
+    setValue(selects[0], selects[0].options[1].value); setValue(byPlaceholder('Ingrese su disciplina'), 'Geología aplicada');
     setValue(byPlaceholder('jperez@bisa.com.pe'), 'prueba@example.com');
     setValue(byPlaceholder('12345678'), '${dni}');
     byPlaceholder('Buscar o seleccionar cargo...').dispatchEvent(new FocusEvent('focus', { bubbles: true }));
@@ -253,7 +253,7 @@ try {
   await js(`${helpers}
     setValue(byPlaceholder('Juan Pérez García'), 'Ingreso de prueba');
     const selects = document.querySelectorAll('select');
-    setValue(selects[0], selects[0].options[1].value); setValue(selects[1], selects[1].options[1].value);
+    setValue(selects[0], selects[0].options[1].value); setValue(byPlaceholder('Ingrese su disciplina'), 'Geología aplicada');
     setValue(byPlaceholder('jperez@bisa.com.pe'), 'ni@example.com');
     setValue(byPlaceholder('12345678'), '${niDni}');
     const cargo = byPlaceholder('Buscar o seleccionar cargo...'); cargo.focus(); cargo.click(); setValue(cargo, 'Asist. Control');`);
@@ -336,10 +336,10 @@ try {
 
   const links = toRows('links', (await current('links')).data);
   const linksBefore = (await current('links')).version;
-  await setFile('Links de Estándares', await xlsx('links', [{ ...links[0], video: 'https://cobraperusa.sharepoint.com/:v:/s/prueba/video-ui' }], 'links-mod.xlsx'));
+  await setFile('Links de Estándares y videos', await xlsx('links', [{ ...links[0], video: 'https://cobraperusa.sharepoint.com/:v:/s/prueba/video-ui' }], 'links-mod.xlsx'));
   await waitFor(`document.body.innerText.includes('1 modificados')`, 'vista previa links');
-  check('Vista previa antes de publicar (links)', (await current('links')).version === linksBefore, (await cardText('Links de Estándares')).split('\n').find(l => l.includes('registros leídos')));
-  await clickIn('Links de Estándares', 'Confirmar publicación');
+  check('Vista previa antes de publicar (links)', (await current('links')).version === linksBefore, (await cardText('Links de Estándares y videos')).split('\n').find(l => l.includes('registros leídos')));
+  await clickIn('Links de Estándares y videos', 'Confirmar publicación');
   await waitFor(`document.body.innerText.includes('Publicado para todos los usuarios')`, 'publicación links');
   check('Publicación confirmada (links)', (await current('links')).data[links[0].codigo].video.endsWith('video-ui'));
 
@@ -350,20 +350,20 @@ try {
   await clickIn('Banco de Preguntas', 'Cancelar');
 
   const intake = toRows('nuevo-ingreso', (await current('nuevo-ingreso')).data);
-  await setFile('Matriz de Nuevo Ingreso', await xlsx('nuevo-ingreso', intake.slice(0, -1), 'matriz-sin-una.xlsx'));
+  await setFile('Matriz de Evaluación Para Nuevos Ingresos', await xlsx('nuevo-ingreso', intake.slice(0, -1), 'matriz-sin-una.xlsx'));
   await waitFor(`document.body.innerText.includes('no hay nada que publicar')`, 'vista previa parcial');
-  await js(`${helpers} [...card('Matriz de Nuevo Ingreso').querySelectorAll('label')].find(l => l.textContent.includes('Sincronización completa')).querySelector('input').click();`);
+  await js(`${helpers} [...card('Matriz de Evaluación Para Nuevos Ingresos').querySelectorAll('label')].find(l => l.textContent.includes('Sincronización completa')).querySelector('input').click();`);
   await waitFor(`document.body.innerText.includes('1 eliminados')`, 'vista previa completa');
-  const lockedBefore = await disabled('Matriz de Nuevo Ingreso', 'Confirmar publicación');
-  await js(`${helpers} [...card('Matriz de Nuevo Ingreso').querySelectorAll('label')].find(l => l.textContent.includes('Confirmo que se eliminarán 1')).querySelector('input').click();`);
+  const lockedBefore = await disabled('Matriz de Evaluación Para Nuevos Ingresos', 'Confirmar publicación');
+  await js(`${helpers} [...card('Matriz de Evaluación Para Nuevos Ingresos').querySelectorAll('label')].find(l => l.textContent.includes('Confirmo que se eliminarán 1')).querySelector('input').click();`);
   await sleep(200);
-  check('Sincronización completa exige confirmar eliminaciones', lockedBefore && !(await disabled('Matriz de Nuevo Ingreso', 'Confirmar publicación')));
-  await clickIn('Matriz de Nuevo Ingreso', 'Confirmar publicación');
+  check('Sincronización completa exige confirmar eliminaciones', lockedBefore && !(await disabled('Matriz de Evaluación Para Nuevos Ingresos', 'Confirmar publicación')));
+  await clickIn('Matriz de Evaluación Para Nuevos Ingresos', 'Confirmar publicación');
   await waitFor(`document.body.innerText.includes('1 eliminados.')`, 'publicación matriz');
   check('Eliminación publicada (184 asignaciones)', (await current('nuevo-ingreso')).count === 184);
-  await clickIn('Matriz de Nuevo Ingreso', 'Versiones anteriores');
-  await waitFor(`(() => { ${helpers} return byLabel(card('Matriz de Nuevo Ingreso'), 'Restaurar'); })()`, 'lista de versiones');
-  await clickIn('Matriz de Nuevo Ingreso', 'Restaurar', true);
+  await clickIn('Matriz de Evaluación Para Nuevos Ingresos', 'Versiones anteriores');
+  await waitFor(`(() => { ${helpers} return byLabel(card('Matriz de Evaluación Para Nuevos Ingresos'), 'Restaurar'); })()`, 'lista de versiones');
+  await clickIn('Matriz de Evaluación Para Nuevos Ingresos', 'Restaurar', true);
   await waitFor(`document.body.innerText.includes('Versión restaurada')`, 'restauración');
   const restored = await current('nuevo-ingreso');
   check('Restauración de la versión original (185)', restored.count === 185 && JSON.stringify(toRows('nuevo-ingreso', restored.data)) === JSON.stringify(intake));
